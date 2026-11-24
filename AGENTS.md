@@ -45,7 +45,7 @@ Docs: https://docs.expo.dev/eas/index.md
 
 ## 1. 작업 범위와 파일 오너
 
-- 작업자(성호/다은)는 프로젝트 루트의 `CLAUDE.local.md`(커밋 안 함)에 `작업자: 성호`처럼 적는다. 없으면 사용자에게 묻는다.
+- 작업자는 GitHub 아이디로 구분한다: `jungsung03` = 성호, `iekdmo` = 다은. 작업 시작 시 `gh api user --jq .login`으로 확인하고, `gh`를 쓸 수 없으면 `git config user.name`으로 확인한다. 둘 다 아니면 사용자에게 묻는다.
 - 오너는 **도메인 단위**로 정한다. 파일 이름·폴더에 도메인이 들어가거나 그 도메인 기능에서만 쓰이는 파일은 그 도메인 담당이 오너다. 어느 도메인에도 속하지 않는 새 파일은 만든 사람이 오너다. 이 원칙으로 정할 수 없는 기존 파일은 1-3에 적는다.
 - **자기 오너가 아닌 파일(공동 파일 포함)을 수정·이동·삭제하기 전에는 멈추고**, 무엇을 왜 바꿀지 사용자에게 알린다. 사용자가 상대 승인을 받았다고 하면 진행한다.
 - 상대 도메인의 파일·폴더는 새로 만들지 않는다.
@@ -60,21 +60,19 @@ Docs: https://docs.expo.dev/eas/index.md
 | 담당 | 도메인                                                                                                         |
 | ---- | -------------------------------------------------------------------------------------------------------------- |
 | 성호 | `auth`(로그인·가입·초기 설정), `mypage`(회원 설정·프로필), `timetable`(시간표·공강), `friends`(친구·요청·초대) |
-| 다은 | `home`, `chat`(채팅), `appointments`(약속), `recommendation`(추천), `notification`(알림·푸시·찌르기)           |
-
-- `notification` 폴더 이름(단수/복수): TODO(합의)
+| 다은 | `home`, `chat`(채팅), `appointments`(약속), `recommendation`(추천), `notifications`(알림·푸시·찌르기)          |
 
 ### 1-2. 폴더 구조
 
 ```
 src/
 ├─ app/                라우트만. 화면 로직은 components/·hooks/로
-│  ├─ (auth)/          로그인 전 화면
-│  ├─ (tabs)/          하단 탭 화면
-│  └─ <경로>/          탭 밖 상세 화면 (chat/[chatRoomId] 등, 1-4)
+│  ├─ (auth)/          로그인 전 화면 (login, signup, initial-setup)
+│  ├─ (tabs)/          하단 탭 (index=홈, timetable, recommendation, chat, mypage)
+│  └─ <경로>/          탭 밖 화면 (chat/[chatRoomId], notifications/ 등, 1-4)
 ├─ components/
 │  ├─ common/          공용 UI
-│  └─ <도메인>/
+│  └─ <도메인>/        1-1의 도메인 이름 그대로 (폴더는 이미 만들어져 있음)
 ├─ hooks/              TanStack Query 훅
 ├─ api/
 │  ├─ client.ts        공용 요청 (baseURL, 인증 헤더, 401 재발급)
@@ -108,7 +106,7 @@ src/
 | `/invite/[friendCode]`    | 성호 | 딥링크                     |
 | `/friends/[friendId]`     | 성호 | 다은 (필요 시)             |
 
-- 다은 브랜치 `_layout.tsx`의 `chat/[id]` 등록: TODO(합의) (`chat/[chatRoomId]`로 맞출지 확인)
+- `src/app/_layout.tsx`가 `chat/[id]`로 등록돼 있어 실제 파일 `chat/[chatRoomId]`와 다르다. 오너(성호)가 `chat/[chatRoomId]`로 고친다.
 
 ## 2. 도메인 간 인터페이스
 
@@ -123,11 +121,11 @@ src/
 | `respondFriendRequest(friendRequestId, accept)` | `api/friends.ts`        | 알림의 `referenceId`를 그대로 넘긴다                  |
 | 인증 토큰 조회·재발급 구독                      | `TODO(합의)`            | 채팅 웹소켓용                                         |
 
-| 다은 → 성호                              | 위치                  | 설명                                    |
-| ---------------------------------------- | --------------------- | --------------------------------------- |
-| `openDirectChat(friendId)`               | `TODO(합의)`          | 1:1 방 조회/생성 후 채팅방으로 이동     |
-| `pokeFriend(friendId)`                   | `api/notification.ts` | 찌르기                                  |
-| `getPushToken()`, `registerPushDevice()` | `utils/push.ts`       | 로그아웃 때 토큰 전달, 로그인 직후 등록 |
+| 다은 → 성호                              | 위치                   | 설명                                    |
+| ---------------------------------------- | ---------------------- | --------------------------------------- |
+| `openDirectChat(friendId)`               | `TODO(합의)`           | 1:1 방 조회/생성 후 채팅방으로 이동     |
+| `pokeFriend(friendId)`                   | `api/notifications.ts` | 찌르기                                  |
+| `getPushToken()`, `registerPushDevice()` | `utils/push.ts`        | 로그아웃 때 토큰 전달, 로그인 직후 등록 |
 
 ## 3. 데이터·API
 
@@ -135,7 +133,7 @@ src/
 - `client` 경로는 `/api/v1` 뒷부분만 쓴다 (`client.get('/friends')`).
 - API 함수는 지금은 `api/mocks/<도메인>.ts`의 목을 반환하고, 서버가 생기면 함수 안만 바꾼다. 목은 명세의 응답 형태를 그대로 따른다.
 - 서버 데이터는 TanStack Query로 불러온다. 쿼리 키는 `api/queryKeys.ts`의 도메인별 상수만 쓰고, 첫 요소는 도메인 이름이다. 다른 도메인 데이터를 바꾸면 그 도메인 키로 무효화한다. `QueryClientProvider`는 `src/app/_layout.tsx`에 한 번만 둔다.
-- TanStack Query 초기 세팅(패키지 설치, Provider, `queryKeys.ts` 생성) 담당: TODO(합의)
+- TanStack Query 초기 세팅(패키지 설치, Provider, `queryKeys.ts` 생성) 담당: 성호
 - 타입은 노션 API 명세 기준. `src/types/`에는 기존 네 파일만 두고, 나머지는 그 기능 파일 안에 정의한다. 이미 있는 타입은 다시 정의하지 말고 import한다.
 - 서버 일시(`LocalDateTime`)는 시간대 없는 KST 값이다. `new Date(서버문자열)` 대신 `utils/date.ts`로만 파싱한다.
 
