@@ -12,6 +12,7 @@ export const authKeys = {
 // 오너: 성호
 export const mypageKeys = {
   all: ["mypage"] as const,
+  me: ["mypage", "me"] as const,
 };
 
 // 오너: 성호
