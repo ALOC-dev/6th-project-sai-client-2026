@@ -1,4 +1,5 @@
-import { Text, View } from "react-native";
+import { router } from "expo-router";
+import { Button, Text, View } from "react-native";
 
 export default function LoginScreen() {
   return (
@@ -10,6 +11,8 @@ export default function LoginScreen() {
       }}
     >
       <Text>로그인 화면</Text>
+
+      <Button title="홈 화면으로 이동" onPress={() => router.replace("/(tabs)")} />
     </View>
   );
 }
