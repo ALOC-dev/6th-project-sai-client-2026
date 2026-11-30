@@ -1,15 +1,36 @@
-import { Text, View } from "react-native";
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
 
+import { useKakaoLogin } from "@/hooks/useKakaoLogin";
+
+// TODO: theme.ts·공용 버튼이 생기면 토큰과 공용 컴포넌트로 교체
 export default function LoginScreen() {
+  const { mutate, isPending, error } = useKakaoLogin();
+
   return (
-    <View
-      style={{
-        flex: 1,
-        justifyContent: "center",
-        alignItems: "center",
-      }}
-    >
-      <Text>로그인 화면</Text>
+    <View style={styles.container}>
+      <Text style={styles.title}>사이</Text>
+      <Pressable
+        accessibilityRole="button"
+        disabled={isPending}
+        onPress={() => mutate()}
+        style={styles.kakaoButton}
+      >
+        {isPending ? <ActivityIndicator /> : <Text>카카오로 시작하기</Text>}
+      </Pressable>
+      {error && <Text style={styles.error}>로그인에 실패했어요. {error.message}</Text>}
     </View>
   );
 }
+
+const styles = StyleSheet.create({
+  container: { flex: 1, alignItems: "center", justifyContent: "center", gap: 24, padding: 24 },
+  title: { fontSize: 32, fontWeight: "700" },
+  kakaoButton: {
+    alignSelf: "stretch",
+    alignItems: "center",
+    paddingVertical: 14,
+    borderRadius: 8,
+    backgroundColor: "#FEE500",
+  },
+  error: { color: "#D32F2F", textAlign: "center" },
+});
