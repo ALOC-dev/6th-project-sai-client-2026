@@ -128,7 +128,6 @@ async function parseBody(res: Response): Promise<unknown> {
   }
 }
 
-// Promise(요청을 위한 빈 박스)의 타입을 지정해 정보를 request 하는 함수같다. 어디 쓰는걸까
 async function request<T>(
   method: Method,
   path: string,
