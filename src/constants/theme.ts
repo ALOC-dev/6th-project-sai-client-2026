@@ -7,15 +7,7 @@ const font = {
 } as const;
 
 export const theme = {
-  colors: {
-    ...colors,
-    ink: colors.buttonText,
-    accent: colors.buttonPrimary,
-    accentPressed: colors.primary,
-    accentDark: colors.buttonPressed,
-    fieldError: "#FD645B",
-    navigationInk: "#000000",
-  },
+  colors,
   font,
   typography: {
     heading: { fontFamily: font.semibold, fontSize: 24, lineHeight: 34 },

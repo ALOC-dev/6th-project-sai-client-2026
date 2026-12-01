@@ -79,7 +79,7 @@ const styles = StyleSheet.create({
     paddingVertical: theme.spacing.sm,
     gap: theme.spacing.xxs,
   },
-  title: { color: theme.colors.ink },
+  title: { color: theme.colors.textPrimary },
   secondary: { color: theme.colors.textSecondary },
   muted: { opacity: 0.65 },
 });

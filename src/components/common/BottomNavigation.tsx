@@ -41,7 +41,7 @@ export default function BottomNavigation({
       <View accessibilityRole="tablist" style={styles.bar}>
         {items.map(({ id, label, renderIcon, disabled, accessibilityLabel, ...props }) => {
           const selected = id === selectedId;
-          const color = selected ? theme.colors.accent : theme.colors.navigationInk;
+          const color = selected ? theme.colors.accent : theme.colors.navigationInactive;
 
           return (
             <PlatformPressable

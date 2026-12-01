@@ -1,21 +1,16 @@
 export const colors = {
-  primary: "#218568",
-  primaryLight: "#E9F5EF",
-  primaryDark: "#17664F",
+  accent: "#58CC96",
+  accentPressed: "#218568",
+  accentDark: "#2A8F72",
+  accentLight: "#E9F5EF",
 
   background: "#F7F9F7",
   surface: "#FFFFFF",
   border: "#DFE7E1",
 
-  textPrimary: "#24352C",
+  textPrimary: "#131916",
   textSecondary: "#65756B",
 
-  success: "#278568",
-  warning: "#B27B2C",
-  error: "#B85260",
-
-  // Figma 버튼 컴포넌트에서 사용하는 값
-  buttonPrimary: "#58CC96",
-  buttonPressed: "#2A8F72",
-  buttonText: "#131916",
+  fieldError: "#FD645B",
+  navigationInactive: "#000000",
 } as const;

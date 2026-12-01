@@ -51,7 +51,7 @@ const styles = StyleSheet.create({
     gap: theme.spacing.xs,
     backgroundColor: theme.colors.surface,
   },
-  title: { ...theme.typography.heading, color: theme.colors.ink, flex: 1 },
+  title: { ...theme.typography.heading, color: theme.colors.textPrimary, flex: 1 },
   action: {
     width: theme.size.headerAction,
     height: theme.size.headerAction,

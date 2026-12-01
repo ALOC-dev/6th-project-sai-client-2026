@@ -86,7 +86,7 @@ const styles = StyleSheet.create({
   },
   pressed: { opacity: 0.75 },
   disabled: { backgroundColor: theme.colors.border, borderColor: theme.colors.border },
-  text: { ...theme.typography.button, color: theme.colors.ink, flexShrink: 1 },
+  text: { ...theme.typography.button, color: theme.colors.textPrimary, flexShrink: 1 },
   secondaryText: { color: theme.colors.accent },
   pressedText: { color: theme.colors.surface },
   disabledText: { color: theme.colors.textSecondary },

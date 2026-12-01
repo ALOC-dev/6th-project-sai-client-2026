@@ -87,7 +87,7 @@ export default function AppInput({
 
 const styles = StyleSheet.create({
   container: { gap: theme.spacing.md },
-  label: { ...theme.typography.label, color: theme.colors.ink },
+  label: { ...theme.typography.label, color: theme.colors.textPrimary },
   control: {
     minHeight: theme.size.input,
     paddingHorizontal: theme.spacing.xl,
@@ -101,7 +101,7 @@ const styles = StyleSheet.create({
   },
   input: {
     ...theme.typography.body,
-    color: theme.colors.ink,
+    color: theme.colors.textPrimary,
     flex: 1,
     minWidth: 0,
     padding: 0,

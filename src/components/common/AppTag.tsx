@@ -64,7 +64,7 @@ const styles = StyleSheet.create({
     borderRadius: theme.radius.pill,
   },
   selected: { backgroundColor: theme.colors.accent, borderColor: theme.colors.accent },
-  summary: { backgroundColor: theme.colors.primaryLight, borderColor: theme.colors.primaryLight },
+  summary: { backgroundColor: theme.colors.accentLight, borderColor: theme.colors.accentLight },
   disabled: { opacity: 0.5 },
   text: { ...theme.typography.tag, color: theme.colors.textSecondary, flexShrink: 1 },
   selectedText: { fontFamily: theme.font.bold, color: theme.colors.surface },
