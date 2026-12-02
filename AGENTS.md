@@ -106,7 +106,7 @@ src/
 | 경로                      | 오너 | 참조하는 쪽                |
 | ------------------------- | ---- | -------------------------- |
 | `/chat/[chatRoomId]`      | 다은 | 성호 (친구 목록 채팅 버튼) |
-| `/settings/notifications` | 다은 | 성호 (내 정보 화면 링크)   |
+| `/settings/notifications` | 다은 | 성호 (마이페이지 링크)     |
 | `/invite/[friendCode]`    | 성호 | 딥링크                     |
 | `/friends/[friendId]`     | 성호 | 다은 (필요 시)             |
 
