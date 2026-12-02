@@ -18,6 +18,7 @@ export default function LoginScreen() {
       >
         {isPending ? <ActivityIndicator /> : <Text>카카오로 시작하기</Text>}
       </Pressable>
+      {/* TODO: error.message 대신 에러 종류(ApiError 401·5xx, 네트워크, 카카오 취소)별 사용자 문구로 바꾼다 */}
       {error && <Text style={styles.error}>로그인에 실패했어요. {error.message}</Text>}
 
       {/* TODO: 임시 홈 이동 버튼. 로그인 흐름이 완성되면 제거 */}

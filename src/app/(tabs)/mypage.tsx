@@ -8,7 +8,7 @@ export default function MyPageScreen() {
   return (
     <View style={styles.container}>
       <Text>마이페이지 화면</Text>
-      {/* TODO: 마이페이지 설정 화면이 생기면 그쪽으로 옮긴다 */}
+      {/* TODO: 로그아웃 버튼 - 마이페이지 설정 화면이 생기면 그쪽으로 옮긴다 */}
       <Pressable
         accessibilityRole="button"
         disabled={isPending}
