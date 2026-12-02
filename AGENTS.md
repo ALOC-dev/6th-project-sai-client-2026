@@ -68,10 +68,11 @@ Docs: https://docs.expo.dev/eas/index.md
 src/
 ├─ app/                라우트만. 화면 로직은 components/·hooks/로
 │  ├─ (auth)/          로그인 전 화면 (login, signup, initial-setup)
-│  ├─ (tabs)/          하단 탭 (index=홈, timetable, recommendation, chat, mypage)
+│  ├─ (tabs)/          하단 탭, 바 순서대로 (chat, timetable, index=홈, recommendation, mypage=내 정보)
 │  └─ <경로>/          탭 밖 화면 (chat/[chatRoomId], notifications/ 등, 1-4)
 ├─ components/
 │  ├─ common/          공용 UI
+│  │  └─ assets/       공용 아이콘 SVG
 │  └─ <도메인>/        1-1의 도메인 이름 그대로 (폴더는 이미 만들어져 있음)
 ├─ hooks/              TanStack Query 훅
 ├─ api/
@@ -79,21 +80,24 @@ src/
 │  ├─ queryKeys.ts     쿼리 키 상수
 │  ├─ <도메인>.ts      API 함수
 │  └─ mocks/<도메인>.ts
-├─ constants/theme.ts  디자인 토큰
+├─ constants/
+│  ├─ theme.ts         디자인 토큰 (theme.colors·font·typography·spacing …)
+│  ├─ colors.ts        색 팔레트 (theme.colors로 쓴다)
+│  └─ fonts/           Pretendard (src/app/_layout.tsx에서 로드)
 ├─ types/              공용 타입 4개만 (common, user, timetable, friend)
 └─ utils/              date.ts, freeTime.ts …
 ```
 
 ### 1-3. 도메인으로 정할 수 없는 파일
 
-| 파일                                                                                                   | 오너 | 비고                                                                     |
-| ------------------------------------------------------------------------------------------------------ | ---- | ------------------------------------------------------------------------ |
-| `src/app/_layout.tsx`                                                                                  | 성호 |                                                                          |
-| `src/app/(tabs)/_layout.tsx`                                                                           | 다은 |                                                                          |
-| `src/constants/theme.ts`, `src/components/common/*`                                                    | 다은 | `Input`, `Select`, `Dialog`는 성호                                       |
-| `src/api/client.ts`, `src/types/*`, `src/utils/date.ts`, `src/utils/freeTime.ts`, `src/hooks/useMe.ts` | 성호 |                                                                          |
-| `src/api/queryKeys.ts`                                                                                 | 공동 | 자기 도메인 블록은 승인 없이 수정                                        |
-| `package.json`, `package-lock.json`, `app.json`, `.env.example`                                        | 공동 | `app.json`: 카카오·보안 저장소·이미지 선택·초대 링크 = 성호, 푸시 = 다은 |
+| 파일                                                                                                    | 오너 | 비고                                                                     |
+| ------------------------------------------------------------------------------------------------------- | ---- | ------------------------------------------------------------------------ |
+| `src/app/_layout.tsx`                                                                                   | 성호 |                                                                          |
+| `src/app/(tabs)/_layout.tsx`                                                                            | 다은 |                                                                          |
+| `src/constants/theme.ts`, `src/constants/colors.ts`, `src/constants/fonts/*`, `src/components/common/*` | 다은 |                                                                          |
+| `src/api/client.ts`, `src/types/*`, `src/utils/date.ts`, `src/utils/freeTime.ts`, `src/hooks/useMe.ts`  | 성호 |                                                                          |
+| `src/api/queryKeys.ts`                                                                                  | 공동 | 자기 도메인 블록은 승인 없이 수정                                        |
+| `package.json`, `package-lock.json`, `app.json`, `.env.example`                                         | 공동 | `app.json`: 카카오·보안 저장소·이미지 선택·초대 링크 = 성호, 푸시 = 다은 |
 
 ### 1-4. 라우트
 
@@ -102,11 +106,9 @@ src/
 | 경로                      | 오너 | 참조하는 쪽                |
 | ------------------------- | ---- | -------------------------- |
 | `/chat/[chatRoomId]`      | 다은 | 성호 (친구 목록 채팅 버튼) |
-| `/settings/notifications` | 다은 | 성호 (마이페이지 링크)     |
+| `/settings/notifications` | 다은 | 성호 (내 정보 화면 링크)   |
 | `/invite/[friendCode]`    | 성호 | 딥링크                     |
 | `/friends/[friendId]`     | 성호 | 다은 (필요 시)             |
-
-- `src/app/_layout.tsx`가 `chat/[id]`로 등록돼 있어 실제 파일 `chat/[chatRoomId]`와 다르다. 오너(성호)가 `chat/[chatRoomId]`로 고친다.
 
 ## 2. 도메인 간 인터페이스
 
@@ -142,7 +144,7 @@ src/
 ## 4. 의존성·환경 변수
 
 - 패키지 매니저는 npm. Expo·RN 패키지는 `npx expo install`, 그 외는 `npm install`.
-- 패키지 추가 자체는 큰 문제가 아니다. 문제가 되는 건 두 사람 모두 개발 빌드를 다시 만들어야 하는 **네이티브 모듈**뿐이다.
+- 패키지 추가 자체는 큰 문제가 아니다. 문제가 되는 건 두 사람 모두 개발 빌드를 다시 만들어야 하는 네이티브 모듈이다.
   - JS 전용 패키지는 `package.json` 공동 파일 규칙(1-3)의 예외로, 확인 없이 추가하고 결과 보고에 적는다.
   - 네이티브 모듈은 **추가 전에 사용자에게 확인받고**, 결과에 "개발 빌드 필요"라고 적는다.
 - 확인을 피하려고 검증된 라이브러리가 할 일을 직접 구현하지 않는다. 라이브러리가 맞는 도구라면(Expo 모듈 우선) 이름·용도·네이티브 여부와, 직접 구현하면 드는 비용을 들어 제안한다.
@@ -151,9 +153,9 @@ src/
 
 ## 5. UI
 
-- 색·타이포·간격은 `theme.ts` 토큰만 쓴다.
+- 색·타이포·간격은 `theme.ts` 토큰을 우선 쓴다. 맞는 토큰이 없는 값(컴포넌트 고유 크기, opacity 등)은 직접 써도 된다.
 - `components/common/`에 있는 역할의 컴포넌트를 새로 만들지 않는다. 여러 도메인에서 쓸 새 공용 UI가 필요하면 만들지 말고 알린다.
-- 바텀시트 구현 라이브러리: `TODO(합의)`.
+- 바텀시트는 `components/common/BottomSheet.tsx`(`@gorhom/bottom-sheet`)를 쓴다.
 
 ## 6. Git
 
