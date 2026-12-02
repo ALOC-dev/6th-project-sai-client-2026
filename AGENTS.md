@@ -74,9 +74,10 @@ src/
 │  ├─ common/          공용 UI
 │  │  └─ assets/       공용 아이콘 SVG
 │  └─ <도메인>/        1-1의 도메인 이름 그대로 (폴더는 이미 만들어져 있음)
-├─ hooks/              TanStack Query 훅
+├─ hooks/              TanStack Query 훅, Zustand 스토어 (use<이름>.ts)
 ├─ api/
 │  ├─ client.ts        공용 요청 (baseURL, 인증 헤더, 401 재발급)
+│  ├─ tokenStorage.ts  토큰 영구 저장 (SecureStore)
 │  ├─ queryKeys.ts     쿼리 키 상수
 │  ├─ <도메인>.ts      API 함수
 │  └─ mocks/<도메인>.ts
@@ -136,7 +137,8 @@ src/
 - 흐름: **화면 → 훅(`hooks/`) → API 함수(`api/<도메인>.ts`) → 목 또는 `client.ts`**. 화면에서 `fetch`·`client`·토큰을 직접 다루지 않는다.
 - `client` 경로는 `/api/v1` 뒷부분만 쓴다 (`client.get('/friends')`).
 - API 함수는 지금은 `api/mocks/<도메인>.ts`의 목을 반환하고, 서버가 생기면 함수 안만 바꾼다. 목은 명세의 응답 형태를 그대로 따른다.
-- 서버 데이터는 TanStack Query로 불러온다. 쿼리 키는 `api/queryKeys.ts`의 도메인별 상수만 쓰고, 첫 요소는 도메인 이름이다. 다른 도메인 데이터를 바꾸면 그 도메인 키로 무효화한다. `QueryClientProvider`는 `src/app/_layout.tsx`에 한 번만 둔다.
+- 서버 데이터는 TanStack Query로 불러온다. 쿼리 키는 `api/queryKeys.ts`의 도메인별 상수만 쓰고, 첫 요소는 도메인 이름이다. 다른 도메인 데이터를 바꾸면 그 도메인 키로 무효화한다. `QueryClientProvider`와 재시도 등 `QueryClient` 기본 옵션은 `src/app/_layout.tsx`에서 한 번만 정한다.
+- 쿼리 데이터를 Zustand 스토어나 `useState`에 복사하지 않는다. 필요한 곳에서 쿼리 훅을 다시 호출한다.
 - TanStack Query 초기 세팅(패키지 설치, Provider, `queryKeys.ts` 생성) 담당: 성호
 - 타입은 노션 API 명세 기준. `src/types/`에는 기존 네 파일만 두고, 나머지는 그 기능 파일 안에 정의한다. 이미 있는 타입은 다시 정의하지 말고 import한다.
 - 서버 일시(`LocalDateTime`)는 시간대 없는 KST 값이다. `new Date(서버문자열)` 대신 `utils/date.ts`로만 파싱한다.
@@ -156,6 +158,7 @@ src/
 - 색·타이포·간격은 `theme.ts` 토큰을 우선 쓴다. 맞는 토큰이 없는 값(컴포넌트 고유 크기, opacity 등)은 직접 써도 된다.
 - `components/common/`에 있는 역할의 컴포넌트를 새로 만들지 않는다. 여러 도메인에서 쓸 새 공용 UI가 필요하면 만들지 말고 알린다.
 - 바텀시트는 `components/common/BottomSheet.tsx`(`@gorhom/bottom-sheet`)를 쓴다.
+- 로딩·빈 결과·오류 상태 UI는 `components/common/`에 두고 각 도메인에서 재사용한다. 만드는 사람과 시점: `TODO(합의)`.
 
 ## 6. Git
 
@@ -164,7 +167,10 @@ src/
 - PR은 기능 하나 단위로 작게. 작업 전과 PR 전에 `git fetch` 후 `git rebase origin/main`.
 - 상대 오너 파일·공동 파일의 충돌은 해결하지 말고, 양쪽 변경을 보여 주고 멈춘다.
 - 상대 오너 파일을 건드린 PR은 설명에 그 파일과 이유를 적는다.
-- 머지 규칙(상대 Approve + CI 통과, Squash and merge, 브랜치 보호): TODO(합의)
+- 머지 규칙: 상대 Approve + CI 통과, Squash and merge, 브랜치 보호.
+- Squash merge라 PR 제목이 `main`의 커밋 메시지가 된다. PR 제목도 커밋 메시지 형식을 따른다.
+- 새 브랜치는 `origin/main`에서 만든다. 다른 PR의 변경이 꼭 필요할 때만 그 브랜치 위에 쌓는다.
+- 쌓은 브랜치는 아래 PR이 머지되면 `git rebase --onto origin/main <아래 브랜치>`로 옮긴다.
 
 ### 규약 변경
 
