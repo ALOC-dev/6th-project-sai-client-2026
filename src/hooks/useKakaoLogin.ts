@@ -12,9 +12,8 @@ import { signIn } from "./useAuth";
 export function useKakaoLogin() {
   return useMutation({
     mutationFn: async () => {
-      const kakaoAccessToken = await getKakaoAccessToken();
-      const { accessToken, refreshToken, profileCompleted } = await kakaoLogin(kakaoAccessToken);
-      await signIn({ accessToken, refreshToken }, profileCompleted);
+      const res = await kakaoLogin(await getKakaoAccessToken());
+      await signIn(res, res.profileCompleted);
     },
   });
 }

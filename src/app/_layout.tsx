@@ -5,11 +5,12 @@ import { useEffect } from "react";
 
 import { queryClient } from "@/api/queryClient";
 import { BootstrapError } from "@/components/auth/BootstrapError";
-import { bootstrapAuth } from "@/hooks/useAuth";
+import { bootstrapAuth, watchAuthExpired } from "@/hooks/useAuth";
 import { useAuthGate } from "@/hooks/useAuthGate";
 
-// 로그인 상태를 확인할 때까지 스플래시를 유지한다.
+// 로그인 상태를 확인할 때까지 스플래시를 유지한다. 첫 렌더를 기다리지 않고 바로 토큰을 읽기 시작한다.
 void SplashScreen.preventAutoHideAsync();
+void bootstrapAuth();
 
 export default function RootLayout() {
   return (
@@ -20,17 +21,15 @@ export default function RootLayout() {
 }
 
 function RootNavigator() {
-  const { ready, signedIn, needsSetup, error, retry } = useAuthGate();
+  const { ready, signedIn, needsSetup, error, retrying, retry } = useAuthGate();
 
-  useEffect(() => {
-    void bootstrapAuth();
-  }, []);
+  useEffect(() => watchAuthExpired(), []);
 
   useEffect(() => {
     if (ready || error) SplashScreen.hide();
   }, [ready, error]);
 
-  if (error) return <BootstrapError onRetry={retry} />;
+  if (error) return <BootstrapError retrying={retrying} onRetry={retry} />;
   if (!ready) return null;
 
   // 가드가 바뀌면 Expo Router가 알맞은 화면으로 보내고 이전 기록을 지운다.
@@ -40,7 +39,7 @@ function RootNavigator() {
       <Stack.Protected guard={!signedIn || needsSetup}>
         <Stack.Screen name="(auth)" />
       </Stack.Protected>
-      {/* redirectTo가 없으면 기본 이동 대상이 "/"(탭 홈)인데, 로그아웃 상태에선 그것도 막혀 있어 Unmatched Route가 된다. */}
+      {/* redirectTo="/login"을 명시해 가드가 false로 바뀌었을 때 엉뚱한 화면으로 가지 않게 한다 */}
       <Stack.Protected guard={signedIn && !needsSetup} redirectTo="/login">
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="chat/[chatRoomId]" />
