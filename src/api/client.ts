@@ -88,7 +88,11 @@ async function refreshTokens(): Promise<boolean> {
   if (!res.ok) throw new ApiError(res.status, await parseBody(res));
 
   // 로테이션: 리프레시 토큰도 새로 오므로 둘 다 저장한다.
-  await setTokens((await res.json()) as AuthTokens);
+  const tokens = (await res.json()) as AuthTokens;
+  // 본문을 읽는 사이 로그아웃됐으면, 방금 지운 저장소에 토큰을 다시 넣지 않는다.
+  // 확인과 setTokens 호출 사이에 await가 없어야 한다.
+  if (generation !== authGeneration) return false;
+  await setTokens(tokens);
   return true;
 }
 
@@ -134,11 +138,15 @@ async function request<T>(
   body: unknown,
   { auth = true }: RequestOptions = {},
 ): Promise<T> {
+  // 이 요청이 속한 세션. 응답을 기다리는 사이 로그아웃·강제 로그아웃이 있었는지 확인하는 데 쓴다.
+  const generation = authGeneration;
   // 인증이 필요한 요청이면 AccessToken 가져오고 아니면 null
   const usedToken = auth ? await getAccessToken() : null;
   let res = await send(method, path, body, usedToken);
 
-  if (res.status === 401 && auth) {
+  // 그 사이 세션이 바뀌었으면 재발급·재시도 없이 401을 그대로 던진다.
+  // (로그아웃 뒤 강제 로그아웃 알림이 다시 가거나, 재로그인한 새 토큰으로 옛 요청을 재시도하지 않도록)
+  if (res.status === 401 && auth && generation === authGeneration) {
     // 다른 요청이 이미 재발급했으면 새 토큰으로 바로 재시도한다. 재시도는 한 번만.
     const currentToken = await getAccessToken();
 
