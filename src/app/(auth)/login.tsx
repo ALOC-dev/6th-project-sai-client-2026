@@ -1,41 +1,42 @@
 import { router } from "expo-router";
-import { ActivityIndicator, Button, Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 
+import KakaoLoginButton from "@/components/auth/KakaoLoginButton";
+import AppButton from "@/components/common/AppButton";
+import ScreenContainer from "@/components/common/ScreenContainer";
+import { theme } from "@/constants/theme";
 import { useKakaoLogin } from "@/hooks/useKakaoLogin";
 
-// TODO: theme.ts·공용 버튼이 생기면 토큰과 공용 컴포넌트로 교체
 export default function LoginScreen() {
   const { mutate, isPending, error } = useKakaoLogin();
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>사이</Text>
-      <Pressable
-        accessibilityRole="button"
-        disabled={isPending}
-        onPress={() => mutate()}
-        style={styles.kakaoButton}
-      >
-        {isPending ? <ActivityIndicator /> : <Text>카카오로 시작하기</Text>}
-      </Pressable>
-      {/* TODO: error.message 대신 에러 종류(ApiError 401·5xx, 네트워크, 카카오 취소)별 사용자 문구로 바꾼다 */}
-      {error && <Text style={styles.error}>로그인에 실패했어요. {error.message}</Text>}
+    <ScreenContainer>
+      <View style={styles.content}>
+        <Text style={styles.title}>사이</Text>
+        <KakaoLoginButton loading={isPending} onPress={() => mutate()} />
+        {/* TODO: error.message 대신 에러 종류(ApiError 401·5xx, 네트워크, 카카오 취소)별 사용자 문구로 바꾼다 */}
+        {error && <Text style={styles.error}>로그인에 실패했어요. {error.message}</Text>}
 
-      {/* TODO: 임시 홈 이동 버튼. 로그인 흐름이 완성되면 제거 */}
-      <Button title="홈 화면으로 이동" onPress={() => router.replace("/(tabs)")} />
-    </View>
+        {/* TODO: 임시 홈 이동 버튼. 로그인 흐름이 완성되면 제거 */}
+        <AppButton
+          title="홈 화면으로 이동"
+          variant="outline"
+          onPress={() => router.replace("/(tabs)")}
+        />
+      </View>
+    </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, alignItems: "center", justifyContent: "center", gap: 24, padding: 24 },
-  title: { fontSize: 32, fontWeight: "700" },
-  kakaoButton: {
-    alignSelf: "stretch",
+  content: {
+    flex: 1,
     alignItems: "center",
-    paddingVertical: 14,
-    borderRadius: 8,
-    backgroundColor: "#FEE500",
+    justifyContent: "center",
+    gap: theme.spacing.xl,
+    padding: theme.spacing.gutter,
   },
-  error: { color: "#D32F2F", textAlign: "center" },
+  title: { ...theme.typography.heading, color: theme.colors.textPrimary },
+  error: { ...theme.typography.small, color: theme.colors.fieldError, textAlign: "center" },
 });
