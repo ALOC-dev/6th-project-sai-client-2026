@@ -12,18 +12,16 @@ export interface UserProfile extends UserSummary {
   profileImageUrl: string | null;
   /** 최대 50자. */
   statusMessage: string | null;
-  /**
-   * 초기 설정 완료 전에는 서버에 값이 없음.
-   * 초기 설정은 필수이고 완료 전엔 `/users/me`를 부르는 화면에 들어갈 수 없으므로 non-null로 둠.
-   */
-  studentId: string;
-  /**
-   * 초기 설정 완료 전에는 서버에 값이 없음.
-   * 초기 설정은 필수이고 완료 전엔 `/users/me`를 부르는 화면에 들어갈 수 없으므로 non-null로 둠.
-   */
-  department: string;
+  /** 학번. 초기 설정 전이면 null(앱을 다시 켤 때 초기 설정 여부를 이 API로 확인하므로 실제로 null이 온다). */
+  studentId: string | null;
+  /** 학과. 초기 설정 전이면 null. */
+  department: string | null;
+  /** 초기 설정 완료 여부(학번·학과가 모두 있으면 true). 앱을 다시 켰을 때 초기 설정 화면 분기에 쓴다. */
+  profileCompleted: boolean;
+  /** 마케팅 정보 수신 동의 여부 */
+  marketingAgreed: boolean;
+  /** 마케팅 수신 동의 일시. 동의하지 않았으면 null. */
+  marketingAgreedAt: LocalDateTime | null;
   /** 가입 일시 */
   createdAt: LocalDateTime;
-  // TODO: marketingAgreed, marketingAgreedAt — 응답 포함 여부 백엔드 확인 중
-  // profileCompleted: 초기 설정 여부를 서버에서 받아올 경우 추가
 }
