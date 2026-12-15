@@ -71,6 +71,8 @@ async function refreshTokens(): Promise<boolean> {
   // 현재 로그아웃 횟수 기록
   const generation = authGeneration;
   const refreshToken = await getRefreshToken();
+  // 읽는 사이 로그아웃됐으면(토큰이 지워져 null일 수 있음) 강제 로그아웃을 다시 알리지 않는다.
+  if (generation !== authGeneration) return false;
   if (!refreshToken) {
     // 리프레시 토큰이 보안 저장소에 없으면 지웠다는 뜻 => 로그아웃 세션 끝내기
     await expireSession();
