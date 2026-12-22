@@ -59,6 +59,17 @@ export async function signIn(tokens: AuthTokens, profileCompleted: boolean): Pro
 }
 
 /**
+ * TODO: 개발용 임시 로그인. 카카오 SDK와 서버가 연결되면 제거
+ * 서버 없이 로그인 뒤 화면을 보기 위해 상태만 "로그인 + 초기 설정 완료"로 바꾼다.
+ * 토큰은 저장하지 않으므로 앱을 다시 켜면 로그인 화면으로 돌아온다(가짜 토큰이 남으면 `/users/me` 실패로 오류 화면에 갇힌다).
+ * 서버 주소가 설정돼 있으면 토큰 없는 요청이 401 → 강제 로그아웃으로 이어질 수 있다.
+ */
+export function signInForDev(): void {
+  if (!__DEV__) return;
+  useAuthStore.setState({ status: "signedIn", profileCompleted: true });
+}
+
+/**
  * 로그인 상태만 내리고 캐시를 비운다.
  * 토큰은 호출하는 쪽이 먼저 지워야 한다. 남아 있으면 다시 요청한 쿼리가 옛 토큰으로 성공해 이전 사용자 데이터를 캐시에 다시 채운다.
  */

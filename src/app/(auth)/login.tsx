@@ -1,10 +1,10 @@
-import { router } from "expo-router";
 import { StyleSheet, Text, View } from "react-native";
 
 import KakaoLoginButton from "@/components/auth/KakaoLoginButton";
 import AppButton from "@/components/common/AppButton";
 import ScreenContainer from "@/components/common/ScreenContainer";
 import { theme } from "@/constants/theme";
+import { signInForDev } from "@/hooks/useAuth";
 import { useKakaoLogin } from "@/hooks/useKakaoLogin";
 
 export default function LoginScreen() {
@@ -18,12 +18,8 @@ export default function LoginScreen() {
         {/* TODO: error.message 대신 에러 종류(ApiError 401·5xx, 네트워크, 카카오 취소)별 사용자 문구로 바꾼다 */}
         {error && <Text style={styles.error}>로그인에 실패했어요. {error.message}</Text>}
 
-        {/* TODO: 임시 홈 이동 버튼. 로그인 흐름이 완성되면 제거 */}
-        <AppButton
-          title="홈 화면으로 이동"
-          variant="outline"
-          onPress={() => router.replace("/(tabs)")}
-        />
+        {/* TODO: 개발용 임시 로그인. 카카오 SDK와 서버가 연결되면 제거 */}
+        {__DEV__ && <AppButton title="개발용 로그인" variant="outline" onPress={signInForDev} />}
       </View>
     </ScreenContainer>
   );
