@@ -13,14 +13,24 @@
 nvm use               # .nvmrc의 Node 버전 사용
 npm install
 cp .env.example .env  # 환경 변수 파일 만들기
-npm start             # 개발 서버 실행 (Expo Go 또는 시뮬레이터에서 열기)
+npm start             # 개발 서버 실행 (개발 빌드에서 열기)
 ```
+
+카카오 SDK는 네이티브 모듈이라 Expo Go에서 동작하지 않습니다. 카카오 로그인을 쓰려면 개발 빌드를 먼저 설치합니다.
+
+```bash
+npx expo run:ios      # iOS 개발 빌드 (macOS, Xcode 필요)
+npx expo run:android  # Android 개발 빌드 (Android Studio 필요)
+```
+
+카카오 로그인이 필요 없는 화면은 `npx expo start --go`로 Expo Go에서도 열 수 있습니다.
 
 ### 환경 변수
 
-| 이름                  | 설명                                          |
-| --------------------- | --------------------------------------------- |
-| `EXPO_PUBLIC_API_URL` | 백엔드 API 주소 (예: `http://localhost:8080`) |
+| 이름                               | 설명                                                                                       |
+| ---------------------------------- | ------------------------------------------------------------------------------------------ |
+| `EXPO_PUBLIC_API_URL`              | 백엔드 API 주소 (예: `http://localhost:8080`)                                              |
+| `EXPO_PUBLIC_KAKAO_NATIVE_APP_KEY` | 카카오 네이티브 앱 키. 바꾸면 개발 빌드를 다시 만듭니다. 없으면 카카오 로그인만 안 됩니다. |
 
 - `EXPO_PUBLIC_`으로 시작하는 값은 앱 번들에 그대로 포함됩니다. 키·토큰 같은 비밀값은 넣지 않습니다.
 - 새 변수를 추가하면 `.env.example`에도 이름을 추가합니다.
