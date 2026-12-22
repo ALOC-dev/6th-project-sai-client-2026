@@ -10,7 +10,10 @@
     "ios": {
       "bundleIdentifier": "com.aloc.sai",
       "supportsTablet": false,
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/expo.icon",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "com.aloc.sai",
