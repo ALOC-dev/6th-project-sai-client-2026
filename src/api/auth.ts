@@ -27,3 +27,16 @@ export interface LogoutRequest {
 export function logout(body: LogoutRequest): Promise<void> {
   return client.post<void>("/auth/logout", body);
 }
+
+/** `POST /dev/token` 응답. 리프레시 토큰은 주지 않는다. */
+export interface DevTokenResponse extends UserSummary {
+  accessToken: string;
+}
+
+/**
+ * TODO: 개발용 임시 로그인. 카카오 SDK 연동 후 제거
+ * 카카오 로그인 없이 kakaoId의 테스트 사용자(없으면 가입) 접근 토큰을 받는다. 서버 local 프로필에서만 열린다.
+ */
+export function issueDevToken(kakaoId: number): Promise<DevTokenResponse> {
+  return client.post<DevTokenResponse>("/dev/token", { kakaoId }, { auth: false });
+}

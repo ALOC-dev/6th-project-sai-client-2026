@@ -1,10 +1,13 @@
 import { resetAuthSession, subscribeAuthExpired } from "@/api/client";
 
+import { getMe } from "@/api/mypage";
 import { queryClient } from "@/api/queryClient";
+import { mypageKeys } from "@/api/queryKeys";
 import {
   clearTokens,
   getAccessToken,
   getRefreshToken,
+  setAccessTokenOnly,
   setTokens,
   type AuthTokens,
 } from "@/api/tokenStorage";
@@ -59,14 +62,21 @@ export async function signIn(tokens: AuthTokens, profileCompleted: boolean): Pro
 }
 
 /**
- * TODO: 개발용 임시 로그인. 카카오 SDK와 서버가 연결되면 제거
- * 서버 없이 로그인 뒤 화면을 보기 위해 상태만 "로그인 + 초기 설정 완료"로 바꾼다.
- * 토큰은 저장하지 않으므로 앱을 다시 켜면 로그인 화면으로 돌아온다(가짜 토큰이 남으면 `/users/me` 실패로 오류 화면에 갇힌다).
- * 서버 주소가 설정돼 있으면 토큰 없는 요청이 401 → 강제 로그아웃으로 이어질 수 있다.
+ * TODO: 개발용 임시 로그인. 카카오 SDK 연동 후 제거
+ * `/dev/token`으로 받은 접근 토큰을 저장하고, `/users/me`로 초기 설정 여부를 확인한 뒤 로그인 상태로 바꾼다.
+ * 내 정보를 먼저 받아 캐시에 넣어 두므로, 가드가 확인을 기다리며 빈 화면을 보이지 않고 바로 탭 또는 초기 설정 화면으로 보낸다.
+ * 리프레시 토큰이 없어 접근 토큰이 만료되면(1시간) 강제 로그아웃되고, 앱을 다시 켜면 로그인 화면으로 돌아온다.
  */
-export function signInForDev(): void {
-  if (!__DEV__) return;
-  useAuthStore.setState({ status: "signedIn", profileCompleted: true });
+export async function signInForDev(accessToken: string): Promise<void> {
+  await setAccessTokenOnly(accessToken);
+  try {
+    const me = await getMe();
+    queryClient.setQueryData(mypageKeys.me, me);
+    useAuthStore.setState({ status: "signedIn", profileCompleted: me.profileCompleted });
+  } catch (error) {
+    await clearTokens();
+    throw error;
+  }
 }
 
 /**

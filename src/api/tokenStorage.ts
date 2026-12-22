@@ -60,3 +60,17 @@ export function clearTokens(): Promise<void> {
     ]),
   );
 }
+
+/**
+ * TODO: 개발용 임시 로그인(`/dev/token`)이 리프레시 토큰을 주게 되면 제거하고 setTokens를 쓴다
+ * 접근 토큰만 저장하고 리프레시 토큰은 지운다. 만료(1시간)되면 재발급할 수 없어 강제 로그아웃되고, 앱을 다시 켜면 로그아웃 상태로 시작한다.
+ */
+export function setAccessTokenOnly(accessToken: string): Promise<void> {
+  cachedAccessToken = Promise.resolve(accessToken);
+  return enqueueWrite(() =>
+    Promise.all([
+      SecureStore.setItemAsync(ACCESS_TOKEN_KEY, accessToken, options),
+      SecureStore.deleteItemAsync(REFRESH_TOKEN_KEY, options),
+    ]),
+  );
+}
