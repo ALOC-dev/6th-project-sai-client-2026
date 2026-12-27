@@ -1,15 +1,11 @@
-import { Text, View } from "react-native";
+import InitialSetupForm from "@/components/auth/InitialSetupForm";
+import ScreenContainer from "@/components/common/ScreenContainer";
 
 export default function InitialSetupScreen() {
   return (
-    <View
-      style={{
-        flex: 1,
-        justifyContent: "center",
-        alignItems: "center",
-      }}
-    >
-      <Text>초기 설정 화면</Text>
-    </View>
+    <ScreenContainer>
+      {/* TODO: 회원정보 수정 API(PATCH /users/me) 연결 */}
+      <InitialSetupForm onSubmit={() => {}} />
+    </ScreenContainer>
   );
 }
