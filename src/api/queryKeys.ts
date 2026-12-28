@@ -28,6 +28,9 @@ export const friendsKeys = {
 // 오너: 다은
 export const homeKeys = {
   all: ["home"] as const,
+  mockMe: ["home", "mock", "me"] as const,
+  mockTodayClasses: ["home", "mock", "todayClasses"] as const,
+  mockFreeFriends: ["home", "mock", "freeFriends"] as const,
 };
 
 // 오너: 다은
