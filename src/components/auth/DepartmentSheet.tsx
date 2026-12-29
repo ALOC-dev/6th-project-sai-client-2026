@@ -1,5 +1,7 @@
+import { useEffect } from "react";
 import {
   ActivityIndicator,
+  BackHandler,
   Pressable,
   StyleSheet,
   Text,
@@ -36,6 +38,16 @@ export default function DepartmentSheet({
   const { height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const { data: departments, isError, refetch } = useDepartments();
+
+  // Android 뒤로가기: 시트가 열려 있으면 앱을 나가지 않고 시트만 닫는다.
+  useEffect(() => {
+    if (!open) return;
+    const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
+      onOpenChange(false);
+      return true;
+    });
+    return () => subscription.remove();
+  }, [open, onOpenChange]);
 
   return (
     // 접힌 시트도 화면에 남아 있으므로, 스크린 리더가 읽지 않게 숨긴다.
