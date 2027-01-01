@@ -1,5 +1,27 @@
 import type { ConfigContext, ExpoConfig } from "expo/config";
 
+/** 키 없이 빌드하면 안 되는 EAS 프로필. 카카오 로그인이 안 되는 앱이 배포되는 것을 막는다. */
+const KEY_REQUIRED_PROFILES = ["preview", "production"];
+
+/** 배포용 EAS 빌드는 멈추고, 나머지는 경고만 띄운다. */
+function reportMissingKey() {
+  // EAS_BUILD와 EAS_BUILD_PROFILE은 EAS 빌드 서버에만 있다.
+  const { EAS_BUILD, EAS_BUILD_PROFILE, EXPO_NO_DOTENV } = process.env;
+
+  if (EAS_BUILD_PROFILE && KEY_REQUIRED_PROFILES.includes(EAS_BUILD_PROFILE)) {
+    throw new Error(
+      `EXPO_PUBLIC_KAKAO_NATIVE_APP_KEY가 없어 ${EAS_BUILD_PROFILE} 빌드를 멈춥니다. EAS의 ${EAS_BUILD_PROFILE} 환경 변수에 등록하세요.`,
+    );
+  }
+
+  // EAS CLI는 빌드를 준비하며 로컬 .env를 끄고 설정을 읽는다. 이때는 키가 있어도 보이지 않으므로 경고하지 않는다.
+  if (EXPO_NO_DOTENV && !EAS_BUILD) return;
+
+  console.warn(
+    "EXPO_PUBLIC_KAKAO_NATIVE_APP_KEY가 없어 카카오 로그인 설정을 뺍니다. 이대로 만든 빌드에서는 카카오 로그인이 되지 않습니다.",
+  );
+}
+
 /**
  * 고정 설정은 `app.json`에 두고, 환경 변수가 필요한 카카오 플러그인만 여기서 더한다.
  * 저장소가 공개라 네이티브 앱 키는 커밋하지 않는다.
@@ -15,9 +37,7 @@ export default ({ config }: ConfigContext): ExpoConfig => {
 
   // 플러그인은 키가 없으면 에러를 던진다. 키 없이도 개발 서버와 CI가 돌도록 플러그인만 뺀다.
   if (!nativeAppKey) {
-    console.warn(
-      "EXPO_PUBLIC_KAKAO_NATIVE_APP_KEY가 없어 카카오 로그인 설정을 뺍니다. 이대로 만든 빌드에서는 카카오 로그인이 되지 않습니다.",
-    );
+    reportMissingKey();
     return baseConfig;
   }
 
