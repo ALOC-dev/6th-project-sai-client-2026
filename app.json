@@ -10,7 +10,10 @@
     "ios": {
       "bundleIdentifier": "com.aloc.sai",
       "supportsTablet": false,
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/expo.icon",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "com.aloc.sai",
@@ -36,11 +39,28 @@
           "imageWidth": 76
         }
       ],
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "extraMavenRepos": ["https://devrepo.kakao.com/nexus/content/groups/public/"]
+          },
+          "ios": {
+            "networkInspector": false
+          }
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "bbff4a82-9b97-46aa-a70e-accff0930dfa"
+      }
+    },
+    "owner": "jungsung03s-team"
   }
 }
