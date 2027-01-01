@@ -45,6 +45,7 @@ export default function AppButton({
             style={[
               styles.text,
               variant === "compact" && theme.typography.label,
+              variant === "primary" && styles.primaryText,
               variant === "secondary" && styles.secondaryText,
               variant === "primary" && pressed && styles.pressedText,
               disabled && styles.disabledText,
@@ -87,6 +88,7 @@ const styles = StyleSheet.create({
   pressed: { opacity: 0.75 },
   disabled: { backgroundColor: theme.colors.border, borderColor: theme.colors.border },
   text: { ...theme.typography.button, color: theme.colors.textPrimary, flexShrink: 1 },
+  primaryText: { color: theme.colors.surface },
   secondaryText: { color: theme.colors.accent },
   pressedText: { color: theme.colors.surface },
   disabledText: { color: theme.colors.textSecondary },
