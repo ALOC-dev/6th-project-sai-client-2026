@@ -1,14 +1,11 @@
 import type { ConfigContext, ExpoConfig } from "expo/config";
 
-/** 키 없이 빌드하면 안 되는 EAS 프로필. 카카오 로그인이 안 되는 앱이 배포되는 것을 막는다. */
-const KEY_REQUIRED_PROFILES = ["preview", "production"];
-
-/** 배포용 EAS 빌드는 멈추고, 나머지는 경고만 띄운다. */
+/** `development`가 아닌 EAS 빌드는 멈춰서 카카오 로그인이 안 되는 앱이 배포되는 것을 막는다. 나머지는 경고만 띄운다. */
 function reportMissingKey() {
   // EAS_BUILD와 EAS_BUILD_PROFILE은 EAS 빌드 서버에만 있다.
   const { EAS_BUILD, EAS_BUILD_PROFILE, EXPO_NO_DOTENV } = process.env;
 
-  if (EAS_BUILD_PROFILE && KEY_REQUIRED_PROFILES.includes(EAS_BUILD_PROFILE)) {
+  if (EAS_BUILD_PROFILE && EAS_BUILD_PROFILE !== "development") {
     throw new Error(
       `EXPO_PUBLIC_KAKAO_NATIVE_APP_KEY가 없어 ${EAS_BUILD_PROFILE} 빌드를 멈춥니다. EAS의 ${EAS_BUILD_PROFILE} 환경 변수에 등록하세요.`,
     );
