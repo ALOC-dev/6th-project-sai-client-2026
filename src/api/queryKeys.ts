@@ -13,6 +13,8 @@ export const authKeys = {
 export const mypageKeys = {
   all: ["mypage"] as const,
   me: ["mypage", "me"] as const,
+  departments: ["mypage", "departments"] as const,
+  nicknameCheck: (nickname: string) => ["mypage", "nicknameCheck", nickname] as const,
 };
 
 // 오너: 성호
