@@ -18,6 +18,7 @@ export const mypageKeys = {
 // 오너: 성호
 export const timetableKeys = {
   all: ["timetable"] as const,
+  myToday: (date: string) => ["timetable", "me", "today", date] as const,
 };
 
 // 오너: 성호
