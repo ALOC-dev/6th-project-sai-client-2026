@@ -48,4 +48,6 @@ export const recommendationKeys = {
 // 오너: 다은
 export const notificationsKeys = {
   all: ["notifications"] as const,
+  list: ["notifications", "list"] as const,
+  unreadCount: ["notifications", "unreadCount"] as const,
 };

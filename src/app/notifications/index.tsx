@@ -1,9 +1,5 @@
-import { Text, View } from "react-native";
+import NotificationsScreen from "@/components/notifications/NotificationsScreen";
 
-export default function NotificationsScreen() {
-  return (
-    <View>
-      <Text>알림 화면</Text>
-    </View>
-  );
+export default function NotificationsRoute() {
+  return <NotificationsScreen />;
 }
