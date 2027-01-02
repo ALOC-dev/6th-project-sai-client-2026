@@ -16,7 +16,8 @@ export type LocalTime = string;
 
 export type DayOfWeek = "MON" | "TUE" | "WED" | "THU" | "FRI" | "SAT" | "SUN";
 
-export type Semester = "FIRST" | "SECOND";
+/** 1학기·여름 계절학기·2학기·겨울 계절학기. */
+export type Semester = "FIRST" | "SUMMER" | "SECOND" | "WINTER";
 
 /** 커서 방식 목록 조회의 쿼리 파라미터. */
 export interface CursorParams {
